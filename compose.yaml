@@ -1,0 +1,23 @@
+services:
+  hl7-receiver:
+    container_name: hl7-receiver
+    build: .
+    env_file:
+      - .env
+    ports:
+      - "${HL7_PORT}:${HL7_PORT}"
+    volumes:
+      - ./data:/data/hl7-raw
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import os,socket; p=int(os.environ['HL7_PORT']); s=socket.create_connection(('127.0.0.1', p), 2); s.close()",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
